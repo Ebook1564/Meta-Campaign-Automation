@@ -43,23 +43,29 @@
     --shadow-glass: 0 8px 32px rgba(0, 0, 0, 0.35);
 
     --primary: #f72fa7;
+    --primary-rgb: 247, 47, 167;
     --primary-dim: #d92a95;
     --primary-dark: #b0237a;
     --primary-glow: rgba(247, 47, 167, 0.35);
     --primary-glow-soft: rgba(247, 47, 167, 0.15);
     --secondary: #7faef2;
+    --secondary-rgb: 127, 174, 242;
     --secondary-dim: #6a9de0;
     --secondary-dark: #5588cc;
     --secondary-glow: rgba(127, 174, 242, 0.3);
     --secondary-soft: rgba(127, 174, 242, 0.15);
     --green: #00e676;
+    --green-rgb: 0, 230, 118;
     --green-dim: #00c853;
     --green-soft: rgba(0, 230, 118, 0.15);
     --amber: #ffc107;
+    --amber-rgb: 255, 193, 7;
     --amber-soft: rgba(255, 193, 7, 0.16);
     --red: #ff5252;
+    --red-rgb: 255, 82, 82;
     --red-soft: rgba(255, 82, 82, 0.15);
     --purple: #b388ff;
+    --purple-rgb: 179, 136, 255;
     --neutral-soft: rgba(255, 255, 255, 0.07);
 
     --text-primary: #eef0f4;
@@ -101,6 +107,7 @@
     --shadow-neo-sm: 3px 3px 7px var(--shadow-dark), -3px -3px 7px var(--shadow-light);
     --shadow-glass: 0 8px 32px rgba(163, 177, 198, 0.3);
 
+    --primary-glow: rgba(247, 47, 167, 0.18);
     --primary-glow-soft: rgba(247, 47, 167, 0.10);
     --secondary-soft: rgba(127, 174, 242, 0.13);
     --green-soft: rgba(0, 170, 90, 0.12);
@@ -115,11 +122,17 @@
        legibility (4.5:1+) without changing the brand hue. This only
        affects light theme; dark theme keeps the original bright values. */
     --primary: #a8156f;
+    --primary-rgb: 168, 21, 111;
     --secondary: #2563c7;
+    --secondary-rgb: 37, 99, 199;
     --green: #116932;
+    --green-rgb: 17, 105, 50;
     --amber: #8a5a00;
+    --amber-rgb: 138, 90, 0;
     --red: #c62828;
+    --red-rgb: 198, 40, 40;
     --purple: #6a3fd1;
+    --purple-rgb: 106, 63, 209;
 
     --text-primary: #1b1f30;
     --text-secondary: #5c6478;
@@ -358,7 +371,7 @@ html, body {
 
 .ollama-badge.connected .badge-dot {
     background: var(--green);
-    box-shadow: 0 0 8px var(--green), 0 0 16px rgba(0, 230, 118, 0.3);
+    box-shadow: 0 0 8px var(--green), 0 0 16px rgba(var(--green-rgb), 0.3);
 }
 
 .ollama-badge.connected .badge-text { color: var(--green); }
@@ -634,6 +647,13 @@ html, body {
     margin-bottom: 16px;
 }
 
+.view-title {
+    font-size: 18px;
+    font-weight: 700;
+    color: var(--text-primary);
+    letter-spacing: -0.2px;
+}
+
 .view-actions {
     display: flex;
     flex-wrap: wrap;
@@ -796,6 +816,22 @@ html, body {
     color: var(--text-secondary);
 }
 
+.company-card-turnover {
+    color: var(--green);
+    font-family: var(--mono);
+    font-weight: 600;
+    font-size: 12px;
+    margin-bottom: 10px;
+    /* Embossed/carved numeral, same treatment as .stat-value. */
+    text-shadow: -1px -1px 0 var(--shadow-light), 1px 1px 1px var(--shadow-dark);
+}
+
+/* Glowing recommendation badge modifier — same halo-ring approach as
+   .stat-card.accent, tinted per confidence level via currentColor. */
+.confidence-badge.glow {
+    box-shadow: 1px 1px 2px var(--shadow-dark), -1px -1px 2px var(--shadow-light), 0 0 10px currentColor;
+}
+
 /* ══════════════════════════════════════════════════════════ */
 /* ── Pipeline Board (Glass Columns + Neo Cards) ──          */
 /* ══════════════════════════════════════════════════════════ */
@@ -847,8 +883,8 @@ html, body {
 .pipe-card {
     background: var(--bg-card);
     border: 1px solid var(--glass-border);
-    border-radius: var(--radius-sm);
-    padding: 14px;
+    border-radius: var(--radius-md);
+    padding: 16px;
     font-size: 12px;
     cursor: pointer;
     transition: transform 0.2s, box-shadow 0.2s;
@@ -1033,6 +1069,9 @@ html, body {
 .tag:hover {
     background: var(--glass-fill-strong);
 }
+
+.tag-danger { border-color: var(--red); color: var(--red); }
+.tag-success { border-color: var(--green); color: var(--green); }
 
 .modal-footer {
     padding: 16px 24px;
@@ -1452,14 +1491,14 @@ html, body {
 
 .confidence-badge { margin-right: 6px; }
 
-.confidence-high { background: var(--green-soft); color: var(--green); border-color: rgba(0, 230, 118, 0.2); }
-.confidence-medium { background: var(--amber-soft); color: var(--amber); border-color: rgba(255, 193, 7, 0.2); }
-.confidence-low { background: var(--red-soft); color: var(--red); border-color: rgba(255, 82, 82, 0.2); }
+.confidence-high { background: var(--green-soft); color: var(--green); border-color: rgba(var(--green-rgb), 0.2); }
+.confidence-medium { background: var(--amber-soft); color: var(--amber); border-color: rgba(var(--amber-rgb), 0.2); }
+.confidence-low { background: var(--red-soft); color: var(--red); border-color: rgba(var(--red-rgb), 0.2); }
 
-.stage-new { background: var(--secondary-soft); color: var(--secondary); border-color: rgba(127, 174, 242, 0.2); }
-.stage-contacted { background: var(--amber-soft); color: var(--amber); border-color: rgba(255, 193, 7, 0.2); }
-.stage-meeting-scheduled { background: var(--green-soft); color: var(--green); border-color: rgba(0, 230, 118, 0.2); }
-.stage-closed { background: rgba(179, 136, 255, 0.15); color: var(--purple); border-color: rgba(179, 136, 255, 0.2); }
+.stage-new { background: var(--secondary-soft); color: var(--secondary); border-color: rgba(var(--secondary-rgb), 0.2); }
+.stage-contacted { background: var(--amber-soft); color: var(--amber); border-color: rgba(var(--amber-rgb), 0.2); }
+.stage-meeting-scheduled { background: var(--green-soft); color: var(--green); border-color: rgba(var(--green-rgb), 0.2); }
+.stage-closed { background: rgba(179, 136, 255, 0.15); color: var(--purple); border-color: rgba(var(--purple-rgb), 0.2); }
 
 .stage-select {
     padding: 6px 12px;
@@ -1479,23 +1518,23 @@ html, body {
 .stage-select:focus { border-color: var(--primary); box-shadow: var(--shadow-neo-inset), 0 0 0 3px var(--primary-glow-soft); }
 .stage-select option { background: var(--bg-base); color: var(--text-primary); }
 
-.source-meta-fb { background: var(--primary-glow-soft); color: var(--primary); border-color: rgba(247, 47, 167, 0.2); }
-.source-meta-ig { background: rgba(179, 136, 255, 0.15); color: var(--purple); border-color: rgba(179, 136, 255, 0.2); }
+.source-meta-fb { background: var(--primary-glow-soft); color: var(--primary); border-color: rgba(var(--primary-rgb), 0.2); }
+.source-meta-ig { background: rgba(179, 136, 255, 0.15); color: var(--purple); border-color: rgba(var(--purple-rgb), 0.2); }
 
-.meeting-scheduled { background: var(--green-soft); color: var(--green); border-color: rgba(0, 230, 118, 0.2); }
-.meeting-missed { background: var(--red-soft); color: var(--red); border-color: rgba(255, 82, 82, 0.2); }
+.meeting-scheduled { background: var(--green-soft); color: var(--green); border-color: rgba(var(--green-rgb), 0.2); }
+.meeting-missed { background: var(--red-soft); color: var(--red); border-color: rgba(var(--red-rgb), 0.2); }
 .meeting-unknown { background: var(--neutral-soft); color: var(--text-secondary); border-color: var(--glass-border); }
 
-.tier-a { background: var(--green-soft); color: var(--green); border-color: rgba(0, 230, 118, 0.2); }
-.tier-b { background: var(--amber-soft); color: var(--amber); border-color: rgba(255, 193, 7, 0.2); }
-.tier-c { background: var(--secondary-soft); color: var(--secondary); border-color: rgba(127, 174, 242, 0.2); }
+.tier-a { background: var(--green-soft); color: var(--green); border-color: rgba(var(--green-rgb), 0.2); }
+.tier-b { background: var(--amber-soft); color: var(--amber); border-color: rgba(var(--amber-rgb), 0.2); }
+.tier-c { background: var(--secondary-soft); color: var(--secondary); border-color: rgba(var(--secondary-rgb), 0.2); }
 
-.freshness-hot { background: var(--red-soft); color: var(--red); border-color: rgba(255, 82, 82, 0.2); }
-.freshness-warm { background: var(--amber-soft); color: var(--amber); border-color: rgba(255, 193, 7, 0.2); }
-.freshness-cold { background: var(--secondary-soft); color: var(--secondary); border-color: rgba(127, 174, 242, 0.2); }
+.freshness-hot { background: var(--red-soft); color: var(--red); border-color: rgba(var(--red-rgb), 0.2); }
+.freshness-warm { background: var(--amber-soft); color: var(--amber); border-color: rgba(var(--amber-rgb), 0.2); }
+.freshness-cold { background: var(--secondary-soft); color: var(--secondary); border-color: rgba(var(--secondary-rgb), 0.2); }
 
-.linkedin-score-badge { background: var(--secondary-soft); color: var(--secondary); border-color: rgba(127, 174, 242, 0.2); }
-.corp-email-badge { background: var(--green-soft); color: var(--green); border-color: rgba(0, 230, 118, 0.2); }
+.linkedin-score-badge { background: var(--secondary-soft); color: var(--secondary); border-color: rgba(var(--secondary-rgb), 0.2); }
+.corp-email-badge { background: var(--green-soft); color: var(--green); border-color: rgba(var(--green-rgb), 0.2); }
 
 .link-external { color: var(--secondary); text-decoration: none; transition: color 0.2s; }
 .link-external:hover { color: var(--primary); text-decoration: underline; }
@@ -1625,7 +1664,7 @@ html, body {
 
 .status-dot.online {
     background: var(--green);
-    box-shadow: 0 0 8px var(--green), 0 0 16px rgba(0, 230, 118, 0.3);
+    box-shadow: 0 0 8px var(--green), 0 0 16px rgba(var(--green-rgb), 0.3);
 }
 
 .status-dot.offline {
@@ -1741,19 +1780,19 @@ html, body {
     font-weight: 600;
     background: var(--primary-glow-soft);
     color: var(--primary);
-    border: 1px solid rgba(247, 47, 167, 0.2);
+    border: 1px solid rgba(var(--primary-rgb), 0.2);
 }
 
 .brief-status-completed {
     background: var(--green-soft);
     color: var(--green);
-    border-color: rgba(0, 230, 118, 0.2);
+    border-color: rgba(var(--green-rgb), 0.2);
 }
 
 .brief-status-pending {
     background: var(--amber-soft);
     color: var(--amber);
-    border-color: rgba(255, 193, 7, 0.2);
+    border-color: rgba(var(--amber-rgb), 0.2);
 }
 
 /* ── Brief Detail Modal ── */
@@ -1851,7 +1890,7 @@ html, body {
     padding: 10px;
     background: var(--amber-soft);
     border-radius: var(--radius-sm);
-    border: 1px solid rgba(255, 193, 7, 0.2);
+    border: 1px solid rgba(var(--amber-rgb), 0.2);
 }
 
 .brief-talking-points {
@@ -1866,16 +1905,17 @@ html, body {
     padding: 10px;
     background: var(--green-soft);
     border-radius: var(--radius-sm);
-    border: 1px solid rgba(0, 230, 118, 0.2);
+    border: 1px solid rgba(var(--green-rgb), 0.2);
     line-height: 1.5;
 }
 
 .brief-meta-section {
     margin-bottom: 20px;
-    padding: 14px;
-    background: var(--glass-fill);
+    padding: 16px;
+    background: var(--bg-card);
     border-radius: var(--radius-sm);
     border: 1px solid var(--glass-border);
+    box-shadow: var(--shadow-neo-sm);
 }
 
 .brief-meta-section h4 {
@@ -2318,7 +2358,8 @@ html, body {
     background: var(--bg-input);
     border: 1px solid var(--glass-border);
     border-radius: var(--radius-sm);
-    padding: 14px;
+    padding: 16px;
+    box-shadow: var(--shadow-neo-sm);
 }
 
 .health-label {
@@ -2457,9 +2498,10 @@ html, body {
     align-items: center;
     padding: 10px 12px;
     margin-bottom: 8px;
-    background: var(--glass-fill);
+    background: var(--bg-card);
     border: 1px solid var(--glass-border);
     border-radius: var(--radius-sm);
+    box-shadow: var(--shadow-neo-sm);
 }
 
 .lead-meeting-datetime {
@@ -2473,8 +2515,8 @@ html, body {
     margin-top: 2px;
 }
 
-.meeting-status-scheduled { background: var(--green-soft); color: var(--green); border-color: rgba(0, 230, 118, 0.2); }
-.meeting-status-cancelled { background: var(--red-soft); color: var(--red); border-color: rgba(255, 82, 82, 0.2); }
+.meeting-status-scheduled { background: var(--green-soft); color: var(--green); border-color: rgba(var(--green-rgb), 0.2); }
+.meeting-status-cancelled { background: var(--red-soft); color: var(--red); border-color: rgba(var(--red-rgb), 0.2); }
 .meeting-status-completed { background: var(--neutral-soft); color: var(--text-muted); border-color: var(--glass-border); }
 
 .lead-meeting-meetlink {
@@ -2516,9 +2558,10 @@ html, body {
 .schedule-lead-info {
     padding: 12px;
     margin-bottom: 16px;
-    background: var(--glass-fill);
+    background: var(--bg-card);
     border: 1px solid var(--glass-border);
     border-radius: var(--radius-sm);
+    box-shadow: var(--shadow-neo-sm);
 }
 
 .schedule-lead-name {
@@ -2544,7 +2587,6 @@ html, body {
 .view-tabs {
     display: flex;
     gap: 8px;
-    margin-bottom: 20px;
 }
 
 .tab-btn {
@@ -2612,16 +2654,21 @@ html, body {
     box-shadow: var(--shadow-neo-raised);
 }
 
-.meeting-card.meeting-status-scheduled {
+/* Card-level status modifiers use their own class names — reusing the
+   meeting-status-* badge classes here caused the card to also match the
+   shared badge-pill selector (display:inline-flex, text-transform:uppercase,
+   etc.), silently breaking the card's internal layout and capitalizing all
+   its text. */
+.meeting-card.card-status-scheduled {
     border-left: 3px solid var(--green);
 }
 
-.meeting-card.meeting-status-completed {
+.meeting-card.card-status-completed {
     border-left: 3px solid var(--text-muted);
     opacity: 0.8;
 }
 
-.meeting-card.meeting-status-cancelled {
+.meeting-card.card-status-cancelled {
     border-left: 3px solid var(--red);
     opacity: 0.7;
 }
@@ -2692,6 +2739,7 @@ html, body {
     display: flex;
     justify-content: space-between;
     align-items: center;
+    box-shadow: var(--shadow-neo-sm);
 }
 
 .campaign-card:hover {
@@ -2741,15 +2789,15 @@ html, body {
     text-transform: uppercase;
 }
 
-.campaign-status.active { background: var(--green-soft); color: var(--green); border-color: rgba(0, 230, 118, 0.2); }
-.campaign-status.paused { background: var(--amber-soft); color: var(--amber); border-color: rgba(255, 193, 7, 0.2); }
+.campaign-status.active { background: var(--green-soft); color: var(--green); border-color: rgba(var(--green-rgb), 0.2); }
+.campaign-status.paused { background: var(--amber-soft); color: var(--amber); border-color: rgba(var(--amber-rgb), 0.2); }
 .campaign-status.ended { background: var(--neutral-soft); color: var(--text-muted); border-color: var(--glass-border); }
 
 /* Same FB/IG color mapping as .source-meta-fb/.source-meta-ig (Leads table)
    so a platform reads the same color everywhere in the app. */
 .platform-badge.fb,
-.platform-badge.meta { background: var(--primary-glow-soft); color: var(--primary); border-color: rgba(247, 47, 167, 0.2); }
-.platform-badge.ig { background: rgba(179, 136, 255, 0.15); color: var(--purple); border-color: rgba(179, 136, 255, 0.2); }
+.platform-badge.meta { background: var(--primary-glow-soft); color: var(--primary); border-color: rgba(var(--primary-rgb), 0.2); }
+.platform-badge.ig { background: rgba(179, 136, 255, 0.15); color: var(--purple); border-color: rgba(var(--purple-rgb), 0.2); }
 
 .campaign-detail-header {
     display: flex;
@@ -2782,6 +2830,7 @@ html, body {
     border-radius: var(--radius-md);
     padding: 16px;
     text-align: center;
+    box-shadow: var(--shadow-neo-sm);
 }
 
 .campaign-stat-card .value {
@@ -2803,6 +2852,7 @@ html, body {
     border-radius: var(--radius-md);
     padding: 16px;
     margin-bottom: 20px;
+    box-shadow: var(--shadow-neo-sm);
 }
 
 .campaign-forms-section h4 {

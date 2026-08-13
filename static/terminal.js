@@ -62,7 +62,7 @@ document.addEventListener('DOMContentLoaded', () => {
         document.getElementById(`view-${view}`).classList.add('active');
         currentView = view;
         const addUserModal = document.getElementById('add-user-modal');
-        if (addUserModal) addUserModal.style.display = 'none';
+        if (addUserModal) addUserModal.classList.remove('active');
         const titles = { dashboard: 'Dashboard', leads: 'Leads', companies: 'Companies', pipeline: 'Pipeline', analytics: 'Analytics', briefs: 'MeetingBriefs', meetings: 'Meetings', admin: 'Admin' };
         pageTitle.textContent = titles[view] || view;
         contextLabel.textContent = `Viewing: ${titles[view]}`;
@@ -309,6 +309,8 @@ document.addEventListener('DOMContentLoaded', () => {
     });
 
     async function loadDashboard() {
+        document.getElementById('industry-chart').innerHTML = '<div class="skeleton-card" style="height:80px"></div>';
+        document.getElementById('recent-leads').innerHTML = '<div class="skeleton-card" style="height:80px"></div>';
         try {
             const r = await fetch('/api/stats');
             const s = await r.json();
@@ -334,7 +336,7 @@ document.addEventListener('DOMContentLoaded', () => {
                 const stageColor = stage === 'New' ? 'var(--secondary)' : stage === 'Contacted' ? 'var(--amber)' : stage === 'Meeting Scheduled' ? 'var(--green)' : 'var(--purple)';
                 recentEl.innerHTML += `<div style="padding:8px 0;border-bottom:1px solid var(--border);display:flex;justify-content:space-between;cursor:pointer" onclick="document.querySelector('[data-view=\\'leads\\']').click()"><span style="font-weight:500">${esc(l.lead?.name || '—')}</span><span style="font-size:11px;padding:2px 8px;border-radius:10px;background:${stageColor}22;color:${stageColor}">${stage}</span></div>`;
             });
-            if (!allLeads.length) recentEl.innerHTML = '<p class="muted">No leads yet.</p>';
+            if (!allLeads.length) recentEl.innerHTML = '<div class="empty-state"><p>No leads yet.</p></div>';
         } catch { document.getElementById('stat-total').textContent = '?'; }
         loadUpcomingMeetings();
         loadCalendarStatus();
@@ -345,12 +347,13 @@ document.addEventListener('DOMContentLoaded', () => {
     async function loadCampaignStatsWidget() {
         const el = document.getElementById('campaign-stats-widget');
         if (!el) return;
+        el.innerHTML = '<div class="skeleton-card" style="height:60px"></div>';
         try {
             const r = await fetch('/api/campaigns');
             const d = await r.json();
             const camps = d.campaigns || [];
             document.getElementById('stat-campaigns').textContent = camps.length;
-            if (!camps.length) { el.innerHTML = '<p class="muted">No campaigns yet. Import a CSV to create one.</p>'; return; }
+            if (!camps.length) { el.innerHTML = '<div class="empty-state"><p>No campaigns yet. Import a CSV to create one.</p></div>'; return; }
             el.innerHTML = camps.map(c => {
                 const stats = c.stats || {};
                 const total = stats.total_leads || 0;
@@ -430,7 +433,7 @@ document.addEventListener('DOMContentLoaded', () => {
         const tbody = document.getElementById('leads-tbody');
         const leads = leadsFiltered;
         if (!leads.length) {
-            tbody.innerHTML = '<tr><td colspan="9" class="muted" style="text-align:center;padding:40px">No leads found.</td></tr>';
+            tbody.innerHTML = '<tr><td colspan="9"><div class="empty-state"><p>No leads found.</p></div></td></tr>';
             renderLeadsPagination(0, 0);
             return;
         }
@@ -444,7 +447,7 @@ document.addEventListener('DOMContentLoaded', () => {
         const rows = pageLeads.map(l => {
             const rec = l.recommendation;
             const confLevel = l.confidence || rec?.confidence || '';
-            const confBadge = confLevel ? `<span class="confidence-badge confidence-${confLevel.toLowerCase()}">${confLevel}</span>` : '';
+            const confBadge = renderConfidenceBadge(confLevel);
             const stage = l.stage || 'New';
             const stageClass = `stage-${stage.toLowerCase().replace(/\s+/g, '-')}`;
             const meta = l.meta || {};
@@ -476,27 +479,31 @@ document.addEventListener('DOMContentLoaded', () => {
     window.goToLeadsPage = function(page) { leadsPage = page; renderLeadsTable(); };
 
     async function loadLeads() {
+        document.getElementById('leads-tbody').innerHTML = '<tr><td colspan="9" style="padding:6px 0"><div class="skeleton-card" style="height:36px;margin-bottom:6px"></div><div class="skeleton-card" style="height:36px;margin-bottom:6px"></div><div class="skeleton-card" style="height:36px"></div></td></tr>';
         await fetchLeads();
         await loadCampaignFilter();
         filterLeads();
     }
 
     async function loadCompanies() {
-        await fetchLeads();
         const grid = document.getElementById('companies-grid');
+        grid.innerHTML = Array(6).fill('<div class="skeleton-card"></div>').join('');
+        await fetchLeads();
         grid.innerHTML = '';
         if (!allLeads.length) { grid.innerHTML = '<div class="empty-state"><p>No companies found.</p></div>'; return; }
         allLeads.forEach(l => {
             const rec = l.recommendation;
             const confLevel = l.confidence || rec?.confidence || '';
-            const confBadge = confLevel ? `<span class="confidence-badge confidence-${confLevel.toLowerCase()}" style="font-size:10px">${confLevel}</span>` : '';
-            grid.innerHTML += `<div class="company-card" onclick="openLeadModal('${l.id}')"><div class="company-card-name">${esc(l.lead?.company || '—')}</div><div class="company-card-industry">${confBadge} ${esc(l.company_profile?.industry || '—')}</div><div class="company-card-meta"><span>${(l.company_profile?.services||[]).length} services</span><span>${esc(l.stage || 'New')}</span></div></div>`;
+            const confBadge = renderConfidenceBadge(confLevel, { glow: true });
+            const turnoverHtml = l.lead?.turnover ? `<div class="company-card-turnover">${esc(l.lead.turnover)}</div>` : '';
+            grid.innerHTML += `<div class="company-card" onclick="openLeadModal('${l.id}')"><div class="company-card-name">${esc(l.lead?.company || '—')}</div><div class="company-card-industry">${confBadge} ${esc(l.company_profile?.industry || '—')}</div>${turnoverHtml}<div class="company-card-meta"><span>${(l.company_profile?.services||[]).length} services</span><span>${esc(l.stage || 'New')}</span></div></div>`;
         });
     }
 
     async function loadPipeline() {
-        await fetchLeads();
         const stages = { 'New': 'new', 'Contacted': 'contacted', 'Meeting Scheduled': 'meeting', 'Closed': 'closed' };
+        Object.values(stages).forEach(s => { document.getElementById(`pipe-${s}-cards`).innerHTML = '<div class="skeleton-card" style="height:70px"></div>'; });
+        await fetchLeads();
         Object.values(stages).forEach(s => { document.getElementById(`pipe-${s}-cards`).innerHTML = ''; document.getElementById(`pipe-${s}`).textContent = '0'; });
 
         const stageCounts = { 'New': 0, 'Contacted': 0, 'Meeting Scheduled': 0, 'Closed': 0 };
@@ -506,9 +513,13 @@ document.addEventListener('DOMContentLoaded', () => {
             stageCounts[stage] = (stageCounts[stage] || 0) + 1;
             const rec = l.recommendation;
             const confLevel = l.confidence || rec?.confidence || '';
-            const confBadge = confLevel ? `<span style="font-size:9px;padding:1px 5px;border-radius:8px;background:${confLevel === 'High' ? 'rgba(0,230,118,0.15)' : confLevel === 'Medium' ? 'rgba(255,193,7,0.15)' : 'rgba(255,82,82,0.15)'};color:${confLevel === 'High' ? 'var(--green)' : confLevel === 'Medium' ? 'var(--amber)' : 'var(--red)'}">${confLevel}</span>` : '';
+            const confBadge = renderConfidenceBadge(confLevel);
             const card = `<div class="pipe-card" onclick="openLeadModal('${l.id}')" style="cursor:pointer"><div class="pipe-card-name">${esc(l.lead?.name||'—')}</div><div class="pipe-card-company">${esc(l.lead?.company||'—')}</div><div style="display:flex;justify-content:space-between;align-items:center;margin-top:6px">${confBadge}${l.lead?.turnover?`<span class="pipe-card-turnover">${esc(l.lead.turnover)}</span>`:''}</div></div>`;
             document.getElementById(`pipe-${stageKey}-cards`).innerHTML += card;
+        });
+
+        Object.entries(stageCounts).forEach(([stage, count]) => {
+            if (count === 0) document.getElementById(`pipe-${stages[stage]}-cards`).innerHTML = '<p class="muted" style="font-size:11px;text-align:center;padding:16px 0">No leads in this stage.</p>';
         });
 
         Object.entries(stageCounts).forEach(([stage, count]) => {
@@ -518,10 +529,15 @@ document.addEventListener('DOMContentLoaded', () => {
     }
 
     async function loadAnalytics() {
+        const el = document.getElementById('analytics-content');
+        el.innerHTML = Array(3).fill('<div class="skeleton-card"></div>').join('');
         try {
             const r = await fetch('/api/stats');
             const s = await r.json();
-            const el = document.getElementById('analytics-content');
+            if (!Object.keys(s.industries||{}).length && !Object.keys(s.confidences||{}).length && !Object.keys(s.stages||{}).length) {
+                el.innerHTML = '<div class="empty-state"><p>No data yet — ingest some leads to see analytics.</p></div>';
+                return;
+            }
             el.innerHTML = '';
             const colors = ['var(--green)', 'var(--cyan)', 'var(--amber)', 'var(--purple)', 'var(--blue)'];
 
@@ -623,8 +639,8 @@ document.addEventListener('DOMContentLoaded', () => {
         const an = l.analysis||{};
         if (cp.about_us) html += `<div class="section-title">Company Profile</div><div class="detail-row"><div class="detail-label">About</div><div class="detail-value"><textarea id="edit-about_us" class="edit-input edit-textarea">${esc(cp.about_us)}</textarea></div></div>`;
         if (cp.services?.length) { html += `<div class="section-title">Services</div><div class="tag-list">`; cp.services.slice(0,8).forEach(s => { html += `<span class="tag">${esc(s)}</span>`; }); html += '</div>'; }
-        if (an.pain_points?.length) { html += `<div class="section-title">Pain Points</div><div class="tag-list">`; an.pain_points.forEach(p => { html += `<span class="tag" style="border-color:var(--red);color:var(--red)">${esc(p.title)}</span>`; }); html += '</div>'; }
-        if (an.growth_opportunities?.length) { html += `<div class="section-title">Growth Opportunities</div><div class="tag-list">`; an.growth_opportunities.forEach(o => { html += `<span class="tag" style="border-color:var(--green);color:var(--green)">${esc(o.title)}</span>`; }); html += '</div>'; }
+        if (an.pain_points?.length) { html += `<div class="section-title">Pain Points</div><div class="tag-list">`; an.pain_points.forEach(p => { html += `<span class="tag tag-danger">${esc(p.title)}</span>`; }); html += '</div>'; }
+        if (an.growth_opportunities?.length) { html += `<div class="section-title">Growth Opportunities</div><div class="tag-list">`; an.growth_opportunities.forEach(o => { html += `<span class="tag tag-success">${esc(o.title)}</span>`; }); html += '</div>'; }
         if (an.competitor_context?.length) { html += `<div class="section-title">Competitors</div><div class="tag-list">`; an.competitor_context.forEach(c => { html += `<span class="tag">${esc(c)}</span>`; }); html += '</div>'; }
         if (an.software_opportunity?.total_estimate) { html += `<div class="section-title">Software Opportunity</div><div class="detail-row"><div class="detail-label">Estimate</div><div class="detail-value" style="color:var(--amber);font-weight:600">${esc(an.software_opportunity.total_estimate)}</div></div>`; }
 
@@ -632,11 +648,10 @@ document.addEventListener('DOMContentLoaded', () => {
         const confLevel = l.confidence || rec?.confidence || '';
         const confScore = l.confidence_score || rec?.confidence_score || 0;
         if (rec && rec.primary_vertical) {
-            const confColor = confLevel === 'High' ? 'var(--green)' : confLevel === 'Medium' ? 'var(--amber)' : 'var(--red)';
             html += `<div class="section-title">Recommendation</div>`;
             html += `<div class="detail-row"><div class="detail-label">Primary</div><div class="detail-value" style="color:var(--secondary);font-weight:600">${esc(rec.primary_vertical)}</div></div>`;
             if (rec.secondary_verticals?.length) html += `<div class="detail-row"><div class="detail-label">Secondary</div><div class="detail-value">${esc(rec.secondary_verticals.join(', '))}</div></div>`;
-            html += `<div class="detail-row"><div class="detail-label">Confidence</div><div class="detail-value" style="color:${confColor};font-weight:600">${esc(confLevel)} (${confScore} pts)</div></div>`;
+            html += `<div class="detail-row"><div class="detail-label">Confidence</div><div class="detail-value">${renderConfidenceBadge(confLevel)} <span class="muted">(${confScore} pts)</span></div></div>`;
             if (rec.reasons?.length) {
                 html += `<div style="margin-top:8px;font-size:11px;color:var(--gray)">`;
                 rec.reasons.forEach(r => { html += `<div style="margin-bottom:3px">• ${esc(r)}</div>`; });
@@ -644,8 +659,7 @@ document.addEventListener('DOMContentLoaded', () => {
             }
         } else if (confLevel) {
             html += `<div class="section-title">Recommendation</div>`;
-            const confColor = confLevel === 'High' ? 'var(--green)' : confLevel === 'Medium' ? 'var(--amber)' : 'var(--red)';
-            html += `<div class="detail-row"><div class="detail-label">Confidence</div><div class="detail-value" style="color:${confColor};font-weight:600">${esc(confLevel)} (${confScore} pts)</div></div>`;
+            html += `<div class="detail-row"><div class="detail-label">Confidence</div><div class="detail-value">${renderConfidenceBadge(confLevel)} <span class="muted">(${confScore} pts)</span></div></div>`;
         }
 
         const outcome = l.outcome || '';
@@ -1483,7 +1497,7 @@ document.addEventListener('DOMContentLoaded', () => {
         currentUser = null;
         userInfo.style.display = 'none';
         navAdmin.style.display = 'none';
-        document.getElementById('add-user-modal').style.display = 'none';
+        document.getElementById('add-user-modal').classList.remove('active');
         switchView('dashboard');
         showLogin();
     });
@@ -1537,20 +1551,20 @@ document.addEventListener('DOMContentLoaded', () => {
     function showRevealApiKey(key) {
         const input = document.getElementById('reveal-apikey-value');
         if (input) input.value = key;
-        if (revealApiKeyModal) revealApiKeyModal.style.display = 'flex';
+        if (revealApiKeyModal) revealApiKeyModal.classList.add('active');
     }
 
-    window.closeRevealApiKeyModal = function() { if (revealApiKeyModal) revealApiKeyModal.style.display = 'none'; };
+    window.closeRevealApiKeyModal = function() { if (revealApiKeyModal) revealApiKeyModal.classList.remove('active'); };
     revealApiKeyModal?.addEventListener('click', (e) => { if (e.target === revealApiKeyModal) closeRevealApiKeyModal(); });
 
-    btnAddApiKey?.addEventListener('click', () => { if (addApiKeyModal) addApiKeyModal.style.display = 'flex'; });
-    window.closeAddApiKeyModal = function() { if (addApiKeyModal) addApiKeyModal.style.display = 'none'; };
+    btnAddApiKey?.addEventListener('click', () => { if (addApiKeyModal) addApiKeyModal.classList.add('active'); });
+    window.closeAddApiKeyModal = function() { if (addApiKeyModal) addApiKeyModal.classList.remove('active'); };
     addApiKeyModal?.addEventListener('click', (e) => { if (e.target === addApiKeyModal) closeAddApiKeyModal(); });
 
     document.getElementById('btn-create-apikey')?.addEventListener('click', async () => {
         const name = document.getElementById('new-apikey-name').value.trim();
         const prefix = document.getElementById('new-apikey-prefix').value.trim();
-        if (!name) return alert('Name is required');
+        if (!name) return showToast('Name is required', 'error');
         try {
             const r = await fetch('/api/admin/api-keys', {
                 method: 'POST',
@@ -1565,13 +1579,13 @@ document.addEventListener('DOMContentLoaded', () => {
                 loadApiKeys();
                 showRevealApiKey(d.key);
             } else {
-                alert(d.error || 'Failed to create API key');
+                showToast(d.error || 'Failed to create API key', 'error');
             }
         } catch {}
     });
 
     window.regenerateApiKey = async function(name) {
-        if (!confirm(`Regenerate key "${name}"? The old key will stop working immediately.`)) return;
+        if (!(await confirmAction(`Regenerate key "${name}"? The old key will stop working immediately.`))) return;
         try {
             const r = await fetch(`/api/admin/api-keys/${encodeURIComponent(name)}/regenerate`, { method: 'POST' });
             const d = await r.json();
@@ -1579,13 +1593,13 @@ document.addEventListener('DOMContentLoaded', () => {
                 loadApiKeys();
                 showRevealApiKey(d.key);
             } else {
-                alert(d.error || 'Failed to regenerate API key');
+                showToast(d.error || 'Failed to regenerate API key', 'error');
             }
         } catch {}
     };
 
     window.revokeApiKey = async function(name) {
-        if (!confirm(`Revoke key "${name}"? Anything using it will stop working.`)) return;
+        if (!(await confirmAction(`Revoke key "${name}"? Anything using it will stop working.`))) return;
         try {
             await fetch(`/api/admin/api-keys/${encodeURIComponent(name)}`, { method: 'DELETE' });
             loadApiKeys();
@@ -1671,15 +1685,15 @@ document.addEventListener('DOMContentLoaded', () => {
     auditFilterUser?.addEventListener('change', () => { auditOffset = 0; loadAuditLog(); });
     auditFilterAction?.addEventListener('change', () => { auditOffset = 0; loadAuditLog(); });
 
-    btnAddUser?.addEventListener('click', () => { addUserModal.style.display = 'flex'; });
-    window.closeAddUserModal = function() { addUserModal.style.display = 'none'; };
+    btnAddUser?.addEventListener('click', () => { addUserModal.classList.add('active'); });
+    window.closeAddUserModal = function() { addUserModal.classList.remove('active'); };
     addUserModal?.addEventListener('click', (e) => { if (e.target === addUserModal) closeAddUserModal(); });
 
     document.getElementById('btn-create-user')?.addEventListener('click', async () => {
         const name = document.getElementById('new-user-name').value.trim();
         const pin = document.getElementById('new-user-pin').value;
         const role = document.getElementById('new-user-role').value;
-        if (!name || pin.length !== 4) return alert('Name and 4-digit PIN required');
+        if (!name || pin.length !== 4) return showToast('Name and 4-digit PIN required', 'error');
         try {
             const r = await fetch('/api/admin/users', {
                 method: 'POST',
@@ -1693,13 +1707,13 @@ document.addEventListener('DOMContentLoaded', () => {
                 document.getElementById('new-user-pin').value = '';
                 loadUsers();
             } else {
-                alert(d.error || 'Failed to create user');
+                showToast(d.error || 'Failed to create user', 'error');
             }
         } catch {}
     });
 
     window.deleteUser = async function(uid, name) {
-        if (!confirm(`Delete user "${name}"?`)) return;
+        if (!(await confirmAction(`Delete user "${name}"?`))) return;
         try {
             await fetch(`/api/admin/users/${uid}`, { method: 'DELETE' });
             loadUsers();
@@ -1709,6 +1723,87 @@ document.addEventListener('DOMContentLoaded', () => {
     let scheduleMode = 'new';
     let scheduleMeetingId = null;
 
+    // Single source of truth for rendering a meeting as HTML across the
+    // three places it appears (dashboard widget, lead-detail list, full
+    // Meetings view) — previously three separately-maintained blocks that
+    // each reimplemented date/time formatting and status/action logic.
+    function renderMeetingCard(m, context) {
+        const dt = new Date(m.scheduled_at);
+        const isPast = dt < new Date();
+
+        if (context === 'dashboard') {
+            const dateStr = dt.toLocaleDateString('en-US', { month: 'short', day: 'numeric' });
+            const timeStr = dt.toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit' });
+            return `<div class="meeting-widget-item">
+                <div class="meeting-widget-info">
+                    <div class="meeting-widget-name">${esc(m.lead_name)}</div>
+                    <div class="meeting-widget-company">${esc(m.lead_company)}</div>
+                    <div class="meeting-widget-time">${dateStr} · ${timeStr} · ${m.duration_minutes}min</div>
+                </div>
+                <div class="meeting-widget-actions">
+                    ${m.meet_link ? `<a href="${esc(m.meet_link)}" target="_blank" class="btn btn-xs btn-primary">Join</a>` : ''}
+                </div>
+            </div>`;
+        }
+
+        const dateStr = dt.toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric', year: 'numeric' });
+        const timeStr = dt.toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit' });
+
+        if (context === 'lead-detail') {
+            const statusClass = m.status === 'scheduled' ? 'meeting-status-scheduled' : m.status === 'cancelled' ? 'meeting-status-cancelled' : 'meeting-status-completed';
+            return `<div class="lead-meeting-item">
+                <div class="lead-meeting-info">
+                    <div class="lead-meeting-datetime">${dateStr} · ${timeStr} · ${m.duration_minutes}min</div>
+                    <div class="lead-meeting-status"><span class="${statusClass}">${m.status}</span></div>
+                    ${m.meet_link ? `<a href="${esc(m.meet_link)}" target="_blank" class="lead-meeting-meetlink">Join Google Meet</a>` : ''}
+                </div>
+                <div class="lead-meeting-actions">
+                    ${m.status === 'scheduled' ? `<button class="btn btn-xs" onclick="rescheduleMeeting('${m.id}', '${m.scheduled_at}', ${m.duration_minutes}, '${esc(m.lead_name || '')}', '${esc(m.lead_company || '')}')">Reschedule</button>` : ''}
+                    ${m.status === 'scheduled' ? `<button class="btn btn-xs btn-danger" onclick="cancelMeeting('${m.id}')">Cancel</button>` : ''}
+                </div>
+            </div>`;
+        }
+
+        // context === 'meetings-view'
+        // statusClass drives the inner badge pill; cardStatusClass drives the
+        // card's own left-border accent — kept as separate class names since
+        // the badge classes carry shared pill styling (display, uppercase,
+        // etc.) that must not leak onto the card container itself.
+        let statusClass = 'meeting-status-scheduled';
+        let cardStatusClass = 'card-status-scheduled';
+        let statusLabel = 'Upcoming';
+        if (m.status === 'completed') {
+            statusClass = 'meeting-status-completed';
+            cardStatusClass = 'card-status-completed';
+            statusLabel = 'Completed';
+        } else if (m.status === 'cancelled') {
+            statusClass = 'meeting-status-cancelled';
+            cardStatusClass = 'card-status-cancelled';
+            statusLabel = 'Cancelled';
+        } else if (m.status === 'scheduled' && isPast) {
+            statusClass = 'meeting-status-completed';
+            cardStatusClass = 'card-status-completed';
+            statusLabel = 'Past Due';
+        }
+
+        return `<div class="meeting-card ${cardStatusClass}">
+            <div class="meeting-card-header">
+                <div class="meeting-card-lead">${esc(m.lead_name)}</div>
+                <div class="meeting-card-status"><span class="${statusClass}">${statusLabel}</span></div>
+            </div>
+            <div class="meeting-card-company">${esc(m.lead_company)}</div>
+            <div class="meeting-card-details">
+                <div class="meeting-card-datetime">${dateStr} · ${timeStr}</div>
+                <div class="meeting-card-duration">${m.duration_minutes} min</div>
+            </div>
+            <div class="meeting-card-actions">
+                ${m.meet_link ? `<a href="${esc(m.meet_link)}" target="_blank" class="btn btn-xs btn-primary">Join Meet</a>` : ''}
+                ${m.status === 'scheduled' ? `<button class="btn btn-xs" onclick="rescheduleMeeting('${m.id}', '${m.scheduled_at}', ${m.duration_minutes}, '${esc(m.lead_name || '')}', '${esc(m.lead_company || '')}')">Reschedule</button>` : ''}
+                ${m.status === 'scheduled' ? `<button class="btn btn-xs btn-danger" onclick="cancelMeetingFromView('${m.id}')">Cancel</button>` : ''}
+            </div>
+        </div>`;
+    }
+
     window.loadUpcomingMeetings = async function() {
         const container = document.getElementById('upcoming-meetings-list');
         if (!container) return;
@@ -1716,23 +1811,7 @@ document.addEventListener('DOMContentLoaded', () => {
             const r = await fetch('/api/meetings/upcoming-widget');
             const d = await r.json();
             if (d.meetings && d.meetings.length > 0) {
-                let html = '';
-                d.meetings.forEach(m => {
-                    const dt = new Date(m.scheduled_at);
-                    const dateStr = dt.toLocaleDateString('en-US', { month: 'short', day: 'numeric' });
-                    const timeStr = dt.toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit' });
-                    html += `<div class="meeting-widget-item">
-                        <div class="meeting-widget-info">
-                            <div class="meeting-widget-name">${esc(m.lead_name)}</div>
-                            <div class="meeting-widget-company">${esc(m.lead_company)}</div>
-                            <div class="meeting-widget-time">${dateStr} · ${timeStr} · ${m.duration_minutes}min</div>
-                        </div>
-                        <div class="meeting-widget-actions">
-                            ${m.meet_link ? `<a href="${esc(m.meet_link)}" target="_blank" class="btn btn-xs btn-primary">Join</a>` : ''}
-                        </div>
-                    </div>`;
-                });
-                container.innerHTML = html;
+                container.innerHTML = d.meetings.map(m => renderMeetingCard(m, 'dashboard')).join('');
             } else {
                 container.innerHTML = '<p class="muted" style="font-size:12px;padding:10px 0">No upcoming meetings</p>';
             }
@@ -1756,25 +1835,7 @@ document.addEventListener('DOMContentLoaded', () => {
             if (requestToken !== leadMeetingsRequestToken) return;
             const leadMeetings = (d.meetings || []).filter(m => m.lead_id === leadId);
             if (leadMeetings.length > 0) {
-                let html = '';
-                leadMeetings.forEach(m => {
-                    const dt = new Date(m.scheduled_at);
-                    const dateStr = dt.toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric', year: 'numeric' });
-                    const timeStr = dt.toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit' });
-                    const statusClass = m.status === 'scheduled' ? 'meeting-status-scheduled' : m.status === 'cancelled' ? 'meeting-status-cancelled' : 'meeting-status-completed';
-                    html += `<div class="lead-meeting-item">
-                        <div class="lead-meeting-info">
-                            <div class="lead-meeting-datetime">${dateStr} · ${timeStr} · ${m.duration_minutes}min</div>
-                            <div class="lead-meeting-status"><span class="${statusClass}">${m.status}</span></div>
-                            ${m.meet_link ? `<a href="${esc(m.meet_link)}" target="_blank" class="lead-meeting-meetlink">Join Google Meet</a>` : ''}
-                        </div>
-                        <div class="lead-meeting-actions">
-                            ${m.status === 'scheduled' ? `<button class="btn btn-xs" onclick="rescheduleMeeting('${m.id}', '${m.scheduled_at}', ${m.duration_minutes}, '${esc(m.lead_name || '')}', '${esc(m.lead_company || '')}')">Reschedule</button>` : ''}
-                            ${m.status === 'scheduled' ? `<button class="btn btn-xs btn-danger" onclick="cancelMeeting('${m.id}')">Cancel</button>` : ''}
-                        </div>
-                    </div>`;
-                });
-                container.innerHTML = html;
+                container.innerHTML = leadMeetings.map(m => renderMeetingCard(m, 'lead-detail')).join('');
             } else {
                 container.innerHTML = '<p class="muted" style="font-size:11px">No meetings scheduled. Click "Schedule Meeting" to create one.</p>';
             }
@@ -1841,48 +1902,7 @@ document.addEventListener('DOMContentLoaded', () => {
             return;
         }
 
-        let html = '';
-        filtered.forEach(m => {
-            const dt = new Date(m.scheduled_at);
-            const dateStr = dt.toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric', year: 'numeric' });
-            const timeStr = dt.toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit' });
-            const isPast = dt < now;
-
-            let statusClass = 'meeting-status-scheduled';
-            let statusLabel = 'Upcoming';
-
-            if (m.status === 'completed') {
-                statusClass = 'meeting-status-completed';
-                statusLabel = 'Completed';
-            } else if (m.status === 'cancelled') {
-                statusClass = 'meeting-status-cancelled';
-                statusLabel = 'Cancelled';
-            } else if (m.status === 'scheduled' && isPast) {
-                statusClass = 'meeting-status-completed';
-                statusLabel = 'Past Due';
-            } else if (m.status === 'scheduled') {
-                statusClass = 'meeting-status-scheduled';
-                statusLabel = 'Upcoming';
-            }
-
-            html += `<div class="meeting-card ${statusClass}">
-                <div class="meeting-card-header">
-                    <div class="meeting-card-lead">${esc(m.lead_name)}</div>
-                    <div class="meeting-card-status"><span class="${statusClass}">${statusLabel}</span></div>
-                </div>
-                <div class="meeting-card-company">${esc(m.lead_company)}</div>
-                <div class="meeting-card-details">
-                    <div class="meeting-card-datetime">${dateStr} · ${timeStr}</div>
-                    <div class="meeting-card-duration">${m.duration_minutes} min</div>
-                </div>
-                <div class="meeting-card-actions">
-                    ${m.meet_link ? `<a href="${esc(m.meet_link)}" target="_blank" class="btn btn-xs btn-primary">Join Meet</a>` : ''}
-                    ${m.status === 'scheduled' ? `<button class="btn btn-xs" onclick="rescheduleMeeting('${m.id}', '${m.scheduled_at}', ${m.duration_minutes}, '${esc(m.lead_name || '')}', '${esc(m.lead_company || '')}')">Reschedule</button>` : ''}
-                    ${m.status === 'scheduled' ? `<button class="btn btn-xs btn-danger" onclick="cancelMeetingFromView('${m.id}')">Cancel</button>` : ''}
-                </div>
-            </div>`;
-        });
-        grid.innerHTML = html;
+        grid.innerHTML = filtered.map(m => renderMeetingCard(m, 'meetings-view')).join('');
     }
 
     window.filterMeetings = function(filter) {
@@ -1894,7 +1914,7 @@ document.addEventListener('DOMContentLoaded', () => {
     };
 
     window.cancelMeetingFromView = async function(meetingId) {
-        if (!confirm('Cancel this meeting?')) return;
+        if (!(await confirmAction('Cancel this meeting?'))) return;
         try {
             const r = await fetch(`/api/meetings/${meetingId}/cancel`, { method: 'POST' });
             if (r.ok) {
@@ -2045,7 +2065,7 @@ document.addEventListener('DOMContentLoaded', () => {
     };
 
     window.cancelMeeting = async function(meetingId) {
-        if (!confirm('Cancel this meeting?')) return;
+        if (!(await confirmAction('Cancel this meeting?'))) return;
         try {
             const r = await fetch(`/api/meetings/${meetingId}/cancel`, { method: 'POST' });
             if (r.ok) {
@@ -2081,6 +2101,7 @@ document.addEventListener('DOMContentLoaded', () => {
         list.style.display = '';
         if (detail) detail.style.display = 'none';
         currentCampaignId = null;
+        list.innerHTML = Array(3).fill('<div class="skeleton-card" style="height:70px"></div>').join('');
         try {
             const r = await fetch('/api/campaigns');
             if (!r.ok) {
@@ -2148,7 +2169,7 @@ document.addEventListener('DOMContentLoaded', () => {
         if (!detail) return;
         list.style.display = 'none';
         detail.style.display = '';
-        detail.innerHTML = '<p class="muted">Loading campaign...</p>';
+        detail.innerHTML = '<div class="skeleton-card" style="height:200px"></div>';
         try {
             const r = await fetch(`/api/campaigns/${campaignId}`);
             const c = await r.json();
@@ -2198,23 +2219,32 @@ document.addEventListener('DOMContentLoaded', () => {
     };
 
     window.deleteCampaign = async function(campaignId) {
-        if (!confirm('Delete this campaign? Leads will NOT be deleted.')) return;
+        if (!(await confirmAction('Delete this campaign? Leads will NOT be deleted.'))) return;
         try {
             const r = await fetch(`/api/campaigns/${campaignId}`, { method: 'DELETE' });
             if (r.ok) loadCampaignsView();
         } catch {}
     };
 
-    document.getElementById('btn-create-campaign')?.addEventListener('click', async () => {
-        const name = prompt('Campaign name:');
-        if (!name) return;
+    const addCampaignModal = document.getElementById('add-campaign-modal');
+    document.getElementById('btn-create-campaign')?.addEventListener('click', () => {
+        document.getElementById('new-campaign-name').value = '';
+        addCampaignModal?.classList.add('active');
+    });
+    window.closeAddCampaignModal = function() { addCampaignModal?.classList.remove('active'); };
+    addCampaignModal?.addEventListener('click', (e) => { if (e.target === addCampaignModal) closeAddCampaignModal(); });
+
+    document.getElementById('btn-confirm-create-campaign')?.addEventListener('click', async () => {
+        const name = document.getElementById('new-campaign-name').value.trim();
+        if (!name) return showToast('Campaign name is required', 'error');
         try {
             const r = await fetch('/api/campaigns', {
                 method: 'POST',
                 headers: { 'Content-Type': 'application/json' },
                 body: JSON.stringify({ name, platform: 'meta', status: 'active' }),
             });
-            if (r.ok) loadCampaignsView();
+            if (r.ok) { closeAddCampaignModal(); loadCampaignsView(); }
+            else { const d = await r.json().catch(() => ({})); showToast(d.error || 'Failed to create campaign', 'error'); }
         } catch {}
     });
 
@@ -2222,6 +2252,17 @@ document.addEventListener('DOMContentLoaded', () => {
         const d = document.createElement('div');
         d.textContent = s || '';
         return d.innerHTML;
+    }
+
+    // Shared confidence-pill renderer — single source of truth for the
+    // High/Medium/Low badge, previously reimplemented separately (with
+    // drifting inline styles) in the leads table, companies grid, pipeline
+    // cards, and the lead detail modal.
+    function renderConfidenceBadge(level, opts = {}) {
+        if (!level) return '';
+        const cls = ['confidence-badge', `confidence-${level.toLowerCase()}`];
+        if (opts.glow) cls.push('glow');
+        return `<span class="${cls.join(' ')}">${esc(level)}</span>`;
     }
 
     // ── Notifications: toasts + bell panel ──
@@ -2243,6 +2284,67 @@ document.addEventListener('DOMContentLoaded', () => {
             setTimeout(() => toast.remove(), 200);
         }, 4000);
     }
+
+    // Styled replacement for window.confirm() — resolves true/false instead
+    // of blocking the thread, so every destructive action goes through the
+    // app's own modal system instead of a native browser dialog.
+    const confirmModal = document.getElementById('confirm-modal');
+    let confirmResolve = null;
+    function confirmAction(message, title = 'Confirm') {
+        return new Promise(resolve => {
+            confirmResolve = resolve;
+            document.getElementById('confirm-modal-title').textContent = title;
+            document.getElementById('confirm-modal-message').textContent = message;
+            confirmModal.classList.add('active');
+        });
+    }
+    function closeConfirmModal(result) {
+        confirmModal.classList.remove('active');
+        if (confirmResolve) { confirmResolve(result); confirmResolve = null; }
+    }
+    document.getElementById('confirm-modal-ok')?.addEventListener('click', () => closeConfirmModal(true));
+    document.getElementById('confirm-modal-cancel')?.addEventListener('click', () => closeConfirmModal(false));
+    document.getElementById('confirm-modal-close')?.addEventListener('click', () => closeConfirmModal(false));
+    confirmModal?.addEventListener('click', (e) => { if (e.target === confirmModal) closeConfirmModal(false); });
+
+    // ── Modal accessibility: Escape-to-close + focus return ──
+    // Escape closes whichever modal is currently open. confirm-modal needs
+    // its dedicated closer so the pending confirmAction() promise resolves
+    // (false = cancelled) instead of leaving the caller awaiting forever;
+    // every other modal is a plain classList toggle so a generic fallback
+    // is enough.
+    const escCloseHandlers = {
+        'confirm-modal': () => closeConfirmModal(false),
+        'add-user-modal': () => window.closeAddUserModal?.(),
+        'add-apikey-modal': () => window.closeAddApiKeyModal?.(),
+        'reveal-apikey-modal': () => window.closeRevealApiKeyModal?.(),
+        'schedule-modal': () => window.closeScheduleModal?.(),
+        'add-campaign-modal': () => window.closeAddCampaignModal?.(),
+    };
+    document.addEventListener('keydown', (e) => {
+        if (e.key !== 'Escape') return;
+        const activeOverlay = document.querySelector('.modal-overlay.active');
+        if (!activeOverlay) return;
+        const handler = escCloseHandlers[activeOverlay.id];
+        if (handler) handler(); else activeOverlay.classList.remove('active');
+    });
+
+    // Focus return: whichever element had focus when a modal opens gets it
+    // back when that modal closes — generic across all 8 modals via a
+    // class-attribute observer, so no individual open/close call site needs
+    // to be touched.
+    let modalTriggerEl = null;
+    document.querySelectorAll('.modal-overlay').forEach(overlay => {
+        new MutationObserver(() => {
+            if (overlay.classList.contains('active')) {
+                modalTriggerEl = document.activeElement;
+                overlay.querySelector('input, button, [tabindex]')?.focus();
+            } else if (modalTriggerEl) {
+                modalTriggerEl.focus();
+                modalTriggerEl = null;
+            }
+        }).observe(overlay, { attributes: true, attributeFilter: ['class'] });
+    });
 
     function timeAgo(iso) {
         if (!iso) return '';
