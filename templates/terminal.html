@@ -1,0 +1,643 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Lead Terminal — Sales Intelligence CRM</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="/static/terminal.css?v={{ static_version('terminal.css') }}">
+</head>
+<body>
+    <!-- Login Overlay -->
+    <div class="login-overlay" id="login-overlay">
+        <div class="login-card">
+            <div class="login-icon">
+                <svg width="36" height="36" viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg">
+                    <rect x="8" y="12" width="36" height="28" rx="4" stroke="currentColor" stroke-width="2"/>
+                    <path d="M16 22L21 26L16 30" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+                    <line x1="25" y1="30" x2="34" y2="30" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/>
+                    <path d="M44 26H50M50 26L55 21M50 26L55 31" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                    <circle cx="57" cy="18" r="2.5" fill="currentColor"/>
+                    <circle cx="57" cy="26" r="2.5" fill="currentColor"/>
+                    <circle cx="57" cy="34" r="2.5" fill="currentColor"/>
+                </svg>
+            </div>
+            <h2 class="login-title">Lead Terminal</h2>
+            <p class="login-subtitle">Enter your 4-digit PIN to continue</p>
+            <div class="pin-input-group" id="pin-input-group">
+                <input type="password" class="pin-digit" maxlength="1" inputmode="numeric" pattern="[0-9]" autocomplete="off">
+                <input type="password" class="pin-digit" maxlength="1" inputmode="numeric" pattern="[0-9]" autocomplete="off">
+                <input type="password" class="pin-digit" maxlength="1" inputmode="numeric" pattern="[0-9]" autocomplete="off">
+                <input type="password" class="pin-digit" maxlength="1" inputmode="numeric" pattern="[0-9]" autocomplete="off">
+            </div>
+            <div class="login-error" id="login-error"></div>
+            <button class="btn btn-primary btn-block login-btn" id="login-btn">Sign In</button>
+        </div>
+    </div>
+
+    <div class="app">
+        <!-- Sidebar -->
+        <aside class="sidebar">
+            <div class="sidebar-brand">
+                <div class="brand-icon">
+                    <svg width="22" height="22" viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg">
+                        <rect x="8" y="12" width="36" height="28" rx="4" stroke="currentColor" stroke-width="2"/>
+                        <path d="M16 22L21 26L16 30" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+                        <line x1="25" y1="30" x2="34" y2="30" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/>
+                        <path d="M44 26H50M50 26L55 21M50 26L55 31" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                        <circle cx="57" cy="18" r="2.5" fill="currentColor"/>
+                        <circle cx="57" cy="26" r="2.5" fill="currentColor"/>
+                        <circle cx="57" cy="34" r="2.5" fill="currentColor"/>
+                    </svg>
+                </div>
+                <div class="brand-info">
+                    <span class="brand-text">Lead Terminal</span>
+                    <span class="brand-sub">Sales Intelligence</span>
+                </div>
+            </div>
+            <nav class="sidebar-nav">
+                <a href="#" class="nav-item active" data-view="dashboard">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/></svg>
+                    <span>Dashboard</span>
+                </a>
+                <a href="#" class="nav-item" data-view="leads">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+                    <span>Leads</span>
+                </a>
+                <a href="#" class="nav-item" data-view="companies">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 22V4a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v18Z"/><path d="M6 12H4a2 2 0 0 0-2 2v6a2 2 0 0 0 2 2h2"/><path d="M18 9h2a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2h-2"/></svg>
+                    <span>Companies</span>
+                </a>
+                <a href="#" class="nav-item" data-view="pipeline">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg>
+                    <span>Pipeline</span>
+                </a>
+                <a href="#" class="nav-item" data-view="analytics">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg>
+                    <span>Analytics</span>
+                </a>
+                <a href="#" class="nav-item" data-view="briefs">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/><polyline points="10 9 9 9 8 9"/></svg>
+                    <span>MeetingBriefs</span>
+                </a>
+                <a href="#" class="nav-item" data-view="meetings">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="18" rx="2" ry="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/><path d="M8 14h.01"/><path d="M12 14h.01"/><path d="M16 14h.01"/><path d="M8 18h.01"/><path d="M12 18h.01"/></svg>
+                    <span>Meetings</span>
+                </a>
+                <a href="#" class="nav-item" data-view="campaigns">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 12h-4l-3 9L9 3l-3 9H2"/></svg>
+                    <span>Campaigns</span>
+                </a>
+                <a href="#" class="nav-item nav-admin" data-view="admin" id="nav-admin" style="display:none">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+                    <span>Admin</span>
+                </a>
+            </nav>
+            <div class="sidebar-footer">
+                <div class="user-info" id="user-info" style="display:none">
+                    <div class="user-avatar" id="user-avatar">A</div>
+                    <div class="user-details">
+                        <span class="user-name" id="user-name">Admin</span>
+                        <span class="user-role" id="user-role">admin</span>
+                    </div>
+                    <button class="btn btn-xs btn-icon-xs" id="btn-logout" title="Sign out">
+                        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg>
+                    </button>
+                </div>
+                <div class="ollama-toggle-row">
+                    <div class="ollama-info">
+                        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4"/><path d="M12 8h.01"/></svg>
+                        <span class="ollama-label" id="ollama-label">Ollama</span>
+                    </div>
+                    <label class="toggle-switch" id="ollama-toggle" title="Connect / Disconnect Ollama">
+                        <input type="checkbox" id="ollama-toggle-input">
+                        <span class="toggle-slider"></span>
+                    </label>
+                </div>
+                <div class="ollama-status-text" id="ollama-status-text">Checking...</div>
+                <button class="theme-toggle" id="theme-toggle" title="Toggle light/dark theme">
+                    <span class="theme-toggle-icon" id="theme-icon">&#9790;</span>
+                    <div class="theme-toggle-track">
+                        <div class="theme-toggle-thumb"></div>
+                    </div>
+                </button>
+            </div>
+        </aside>
+
+        <!-- Main Content -->
+        <main class="main">
+            <header class="main-header">
+                <div class="header-left">
+                    <h1 class="page-title" id="page-title">Dashboard</h1>
+                </div>
+                <div class="header-right">
+                    <div class="search-box">
+                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+                        <input type="text" id="global-search" placeholder="Search leads, companies...">
+                    </div>
+                    <div class="notification-wrap">
+                        <button class="btn-icon" id="notification-bell" title="Notifications">
+                            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>
+                            <span class="notification-badge" id="notification-count" style="display:none">0</span>
+                        </button>
+                        <div class="notification-panel" id="notification-panel">
+                            <div class="notification-header">
+                                <h3>Notifications</h3>
+                                <button class="notification-clear" id="clear-notifications">Clear All</button>
+                            </div>
+                            <div class="notification-list" id="notification-list">
+                                <div class="notification-empty">No notifications yet.</div>
+                            </div>
+                        </div>
+                    </div>
+                    <button class="btn-icon" id="toggle-terminal" title="AI Assistant">
+                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
+                    </button>
+                </div>
+            </header>
+
+            <div class="content-area">
+                <!-- Dashboard -->
+                <div class="view active" id="view-dashboard">
+                    <div class="stats-grid">
+                        <div class="stat-card"><div class="stat-value" id="stat-total">0</div><div class="stat-label">Total Leads</div></div>
+                        <div class="stat-card"><div class="stat-value" id="stat-campaigns">0</div><div class="stat-label">Campaigns</div></div>
+                        <div class="stat-card"><div class="stat-value" id="stat-industries">0</div><div class="stat-label">Industries</div></div>
+                        <div class="stat-card"><div class="stat-value" id="stat-turnover">—</div><div class="stat-label">Top Turnover</div></div>
+                        <div class="stat-card accent"><div class="stat-value" id="stat-ai">Ready</div><div class="stat-label">AI Assistant</div></div>
+                    </div>
+                    <div class="dashboard-grid">
+                        <div class="card"><div class="card-header"><h3>Campaign Performance</h3></div><div class="card-body" id="campaign-stats-widget"><p class="muted">Loading...</p></div></div>
+                        <div class="card"><div class="card-header"><h3>Industry Distribution</h3></div><div class="card-body" id="industry-chart"><p class="muted">Loading...</p></div></div>
+                        <div class="card"><div class="card-header"><h3>Recent Leads</h3></div><div class="card-body" id="recent-leads"><p class="muted">Loading...</p></div></div>
+                    </div>
+                    <div class="dashboard-grid">
+                        <div class="card meetings-widget">
+                            <div class="card-header">
+                                <h3>Upcoming Meetings</h3>
+                                <span class="calendar-status" id="calendar-status-dot"></span>
+                            </div>
+                            <div class="card-body" id="upcoming-meetings-list">
+                                <p class="muted">Loading...</p>
+                            </div>
+                        </div>
+                        <div class="card">
+                            <div class="card-header"><h3>Quick Actions</h3></div>
+                            <div class="card-body">
+                                <p class="muted">Schedule meetings, generate briefs, and more from the Leads view.</p>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="ingestion-section">
+                        <h3 class="section-title">Lead Ingestion</h3>
+                        <div class="ingestion-grid">
+                            <div class="ingestion-card ingestion-dropzone">
+                                <div class="ingestion-card-header">
+                                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+                                    <span>Upload JSON File</span>
+                                </div>
+                                <p class="ingestion-desc">Upload a .json file containing one or more leads to ingest into the system.</p>
+                                <button class="btn btn-primary btn-block" id="btn-dashboard-upload">Choose JSON File</button>
+                                <input type="file" id="dashboard-upload-input" accept=".json" style="display:none">
+                                <div class="ingestion-status" id="upload-status"></div>
+                            </div>
+                            <div class="ingestion-card">
+                                <div class="ingestion-card-header">
+                                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></svg>
+                                    <span>Webhook Endpoint</span>
+                                    <span class="status-dot" id="webhook-status-dot"></span>
+                                </div>
+                                <p class="ingestion-desc">POST JSON leads to this endpoint from any external system or Zapier.</p>
+                                <div class="webhook-url-box">
+                                    <span class="webhook-method">POST</span>
+                                    <code class="webhook-url" id="webhook-url"></code>
+                                    <button class="btn btn-xs btn-icon-xs" id="btn-copy-url" aria-label="Copy webhook URL" title="Copy webhook URL">
+                                        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                            <rect x="9" y="9" width="13" height="13" rx="2" ry="2"/>
+                                            <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/>
+                                        </svg>
+                                    </button>
+                                </div>
+                            </div>
+                            <div class="ingestion-card">
+                                <div class="ingestion-card-header">
+                                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg>
+                                    <span>Import CSV Pipeline</span>
+                                </div>
+                                <p class="ingestion-desc">Import leads from a Meta Lead Ads CSV file. Optionally tag with a campaign.</p>
+                                <select id="csv-campaign-select" class="edit-input" style="margin-bottom:8px;width:100%">
+                                    <option value="">No campaign (default)</option>
+                                </select>
+                                <button class="btn btn-primary btn-block" id="btn-import-csv">Choose CSV File</button>
+                                <input type="file" id="csv-upload-input" accept=".csv" style="display:none">
+                                <div class="ingestion-status" id="csv-import-status"></div>
+                            </div>
+                            <div class="ingestion-card">
+                                <div class="ingestion-card-header">
+                                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="23 4 23 10 17 10"/><path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"/></svg>
+                                    <span>Reload Dataset</span>
+                                </div>
+                                <p class="ingestion-desc">Reload all leads into the AI vector store after bulk changes or imports.</p>
+                                <button class="btn btn-primary btn-block" id="btn-reload-dataset">Reload Dataset</button>
+                                <div class="ingestion-status" id="reload-status"></div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Leads -->
+                <div class="view" id="view-leads">
+                    <div class="view-header"><div class="view-actions">
+                        <select id="leads-campaign-filter" class="btn btn-sm" onchange="filterLeadsByCampaign(this.value)">
+                            <option value="">All Campaigns</option>
+                        </select>
+                        <select id="leads-stage-filter" class="btn btn-sm" onchange="filterLeads()">
+                            <option value="">All Stages</option>
+                            <option value="New">New</option>
+                            <option value="Contacted">Contacted</option>
+                            <option value="Meeting Scheduled">Meeting Scheduled</option>
+                            <option value="Closed">Closed</option>
+                        </select>
+                        <select id="leads-confidence-filter" class="btn btn-sm" onchange="filterLeads()">
+                            <option value="">All Confidence</option>
+                            <option value="High">High</option>
+                            <option value="Medium">Medium</option>
+                            <option value="Low">Low</option>
+                        </select>
+                        <select id="leads-source-filter" class="btn btn-sm" onchange="filterLeads()">
+                            <option value="">All Sources</option>
+                            <option value="fb">Facebook</option>
+                            <option value="ig">Instagram</option>
+                            <option value="organic">Organic</option>
+                        </select>
+                        <select id="leads-turnover-filter" class="btn btn-sm" onchange="filterLeads()">
+                            <option value="">All Turnover</option>
+                            <option value="A">Tier A</option>
+                            <option value="B">Tier B</option>
+                            <option value="C">Tier C</option>
+                        </select>
+                        <div class="search-box" style="width:220px">
+                            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+                            <input type="text" id="leads-search" placeholder="Search name, company, email...">
+                        </div>
+                        <button class="btn btn-sm" id="btn-export-csv">Export CSV</button>
+                    </div></div>
+                    <div class="table-container">
+                        <table class="data-table" id="leads-table"><thead><tr><th>Name</th><th>Company</th><th>Source</th><th>Turnover</th><th>Meeting</th><th>Tier</th><th>Recommendation</th><th>Stage</th><th>Actions</th></tr></thead><tbody id="leads-tbody"></tbody></table>
+                    </div>
+                    <div class="audit-pagination" id="leads-pagination"></div>
+                </div>
+
+                <!-- Companies -->
+                <div class="view" id="view-companies"><div class="card-grid" id="companies-grid"></div></div>
+
+                <!-- Pipeline -->
+                <div class="view" id="view-pipeline">
+                    <div class="pipeline-board">
+                        <div class="pipeline-column"><div class="column-header">New Leads <span class="count" id="pipe-new">0</span></div><div class="column-cards" id="pipe-new-cards"></div></div>
+                        <div class="pipeline-column"><div class="column-header">Contacted <span class="count" id="pipe-contacted">0</span></div><div class="column-cards" id="pipe-contacted-cards"></div></div>
+                        <div class="pipeline-column"><div class="column-header">Meeting Scheduled <span class="count" id="pipe-meeting">0</span></div><div class="column-cards" id="pipe-meeting-cards"></div></div>
+                        <div class="pipeline-column"><div class="column-header">Closed <span class="count" id="pipe-closed">0</span></div><div class="column-cards" id="pipe-closed-cards"></div></div>
+                    </div>
+                </div>
+
+                <!-- Analytics -->
+                <div class="view" id="view-analytics"><div class="analytics-grid" id="analytics-content"></div></div>
+
+                <!-- MeetingBriefs -->
+                <div class="view" id="view-briefs">
+                    <div class="view-header">
+                        <div class="view-actions">
+                            <div class="search-box" style="width:280px">
+                                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+                                <input type="text" id="brief-search" placeholder="Search briefs by name, company...">
+                            </div>
+                        </div>
+                    </div>
+                    <div class="briefs-grid" id="briefs-grid">
+                        <div class="empty-state"><p>No meeting briefs found.</p></div>
+                    </div>
+                </div>
+
+                <!-- Meetings -->
+                <div class="view" id="view-meetings">
+                    <div class="view-header">
+                        <div class="view-tabs">
+                            <button class="tab-btn active" data-filter="upcoming">Upcoming</button>
+                            <button class="tab-btn" data-filter="remaining">Remaining</button>
+                            <button class="tab-btn" data-filter="completed">Completed</button>
+                            <button class="tab-btn" data-filter="cancelled">Cancelled</button>
+                            <button class="tab-btn" data-filter="all">All</button>
+                        </div>
+                    </div>
+                    <div class="meetings-grid" id="meetings-grid">
+                        <p class="muted">Loading meetings...</p>
+                    </div>
+                </div>
+
+                <!-- Campaigns -->
+                <div class="view" id="view-campaigns">
+                    <div class="view-header">
+                        <div class="view-actions">
+                            <button class="btn btn-primary btn-sm" id="btn-create-campaign">+ New Campaign</button>
+                        </div>
+                    </div>
+                    <div id="campaigns-container">
+                        <div class="analytics-card" id="campaigns-comparison-chart" style="display:none">
+                            <h3>Leads by Campaign</h3>
+                        </div>
+                        <div class="campaigns-list" id="campaigns-list">
+                            <p class="muted">Loading campaigns...</p>
+                        </div>
+                        <div class="campaign-detail" id="campaign-detail" style="display:none"></div>
+                    </div>
+                </div>
+
+                <!-- Admin -->
+                <div class="view" id="view-admin">
+                    <div class="admin-sections">
+                        <div class="admin-section">
+                            <h3 class="admin-section-title">User Management</h3>
+                            <div class="admin-toolbar">
+                                <button class="btn btn-primary btn-sm" id="btn-add-user">+ Add User</button>
+                            </div>
+                            <div class="table-container">
+                                <table class="data-table" id="users-table">
+                                    <thead><tr><th>Name</th><th>Role</th><th>Last Login</th><th>Actions</th></tr></thead>
+                                    <tbody id="users-tbody"></tbody>
+                                </table>
+                            </div>
+                        </div>
+                        <div class="admin-section">
+                            <h3 class="admin-section-title">System Health</h3>
+                            <div class="health-grid" id="health-grid"></div>
+                        </div>
+                        <div class="admin-section">
+                            <h3 class="admin-section-title">API Keys</h3>
+                            <div class="admin-toolbar">
+                                <button class="btn btn-primary btn-sm" id="btn-add-apikey">+ Create Key</button>
+                            </div>
+                            <div class="table-container">
+                                <table class="data-table" id="apikeys-table">
+                                    <thead><tr><th>Name</th><th>Prefix</th><th>Status</th><th>Created</th><th>Last Used</th><th>Actions</th></tr></thead>
+                                    <tbody id="apikeys-tbody"></tbody>
+                                </table>
+                            </div>
+                        </div>
+                        <div class="admin-section">
+                            <h3 class="admin-section-title">Audit Log</h3>
+                            <div class="admin-toolbar">
+                                <select class="audit-filter" id="audit-filter-user"><option value="">All Users</option></select>
+                                <select class="audit-filter" id="audit-filter-action">
+                                    <option value="">All Actions</option>
+                                    <option value="user_login">Login</option>
+                                    <option value="user_logout">Logout</option>
+                                    <option value="lead_updated">Lead Updated</option>
+                                    <option value="lead_stage_changed">Stage Changed</option>
+                                    <option value="enrichment_triggered">Enrichment</option>
+                                    <option value="brief_generated">Brief Generated</option>
+                                    <option value="brief_created">Brief Created</option>
+                                    <option value="brief_updated">Brief Updated</option>
+                                    <option value="brief_deleted">Brief Deleted</option>
+                                    <option value="chat_query">Chat Query</option>
+                                    <option value="csv_imported">CSV Import</option>
+                                    <option value="json_uploaded">JSON Upload</option>
+                                    <option value="user_created">User Created</option>
+                                    <option value="user_deleted">User Deleted</option>
+                                </select>
+                                <button class="btn btn-sm" id="btn-refresh-audit">Refresh</button>
+                            </div>
+                            <div class="table-container">
+                                <table class="data-table" id="audit-table">
+                                    <thead><tr><th>Time</th><th>User</th><th>Action</th><th>Details</th><th>IP</th></tr></thead>
+                                    <tbody id="audit-tbody"></tbody>
+                                </table>
+                            </div>
+                            <div class="audit-pagination" id="audit-pagination"></div>
+                        </div>
+                    </div>
+
+                    <!-- Add User Modal -->
+                    <div class="modal-overlay" id="add-user-modal">
+                        <div class="modal" style="width:400px">
+                            <div class="modal-header"><h2>Add User</h2><button class="modal-close" onclick="closeAddUserModal()" aria-label="Close">&times;</button></div>
+                            <div class="modal-body">
+                                <div class="form-group">
+                                    <label for="new-user-name">Name</label>
+                                    <input type="text" id="new-user-name" class="form-input" placeholder="Enter name">
+                                </div>
+                                <div class="form-group">
+                                    <label for="new-user-pin">PIN (4 digits)</label>
+                                    <input type="password" id="new-user-pin" class="form-input" maxlength="4" pattern="[0-9]{4}" placeholder="0000" inputmode="numeric">
+                                </div>
+                                <div class="form-group">
+                                    <label for="new-user-role">Role</label>
+                                    <select id="new-user-role" class="form-input">
+                                        <option value="user">User</option>
+                                        <option value="admin">Admin</option>
+                                    </select>
+                                </div>
+                            </div>
+                            <div class="modal-footer">
+                                <button class="btn btn-primary" id="btn-create-user">Create</button>
+                                <button class="btn" onclick="closeAddUserModal()">Cancel</button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Create API Key Modal -->
+                    <div class="modal-overlay" id="add-apikey-modal">
+                        <div class="modal" style="width:400px">
+                            <div class="modal-header"><h2>Create API Key</h2><button class="modal-close" onclick="closeAddApiKeyModal()" aria-label="Close">&times;</button></div>
+                            <div class="modal-body">
+                                <div class="form-group">
+                                    <label for="new-apikey-name">Name</label>
+                                    <input type="text" id="new-apikey-name" class="form-input" placeholder="e.g. n8n-webhook">
+                                </div>
+                                <div class="form-group">
+                                    <label for="new-apikey-prefix">Prefix (optional)</label>
+                                    <input type="text" id="new-apikey-prefix" class="form-input" placeholder="e.g. n8n_">
+                                </div>
+                            </div>
+                            <div class="modal-footer">
+                                <button class="btn btn-primary" id="btn-create-apikey">Create</button>
+                                <button class="btn" onclick="closeAddApiKeyModal()">Cancel</button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Reveal API Key Modal (shown once, on create/regenerate) -->
+                    <div class="modal-overlay" id="reveal-apikey-modal">
+                        <div class="modal" style="width:460px">
+                            <div class="modal-header"><h2>API Key Created</h2><button class="modal-close" onclick="closeRevealApiKeyModal()" aria-label="Close">&times;</button></div>
+                            <div class="modal-body">
+                                <p class="muted" style="font-size:12px;margin-bottom:10px">Copy this key now — it won't be shown again.</p>
+                                <input type="text" id="reveal-apikey-value" class="form-input" readonly style="font-family:var(--mono);font-size:12px" onclick="this.select()">
+                            </div>
+                            <div class="modal-footer">
+                                <button class="btn btn-primary" onclick="closeRevealApiKeyModal()">Done</button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Lead Detail Modal -->
+                <div class="modal-overlay" id="lead-modal">
+                    <div class="modal">
+                        <div class="modal-header"><h2 id="modal-title">Lead Details</h2><button class="modal-close" id="modal-close" aria-label="Close">&times;</button></div>
+                        <div class="modal-body" id="modal-body"></div>
+                        <div class="modal-footer"><button class="btn btn-primary" id="modal-save" onclick="saveLead()">Save</button><button class="btn btn-outline" id="modal-enrich" onclick="enrichLead()">Enrich</button><button class="btn btn-outline" id="modal-brief">Generate Brief</button><button class="btn btn-outline btn-schedule" id="modal-schedule" onclick="openScheduleModal()">Schedule Meeting</button><button class="btn" id="modal-close-btn">Close</button></div>
+                    </div>
+                </div>
+
+                <!-- Schedule Meeting Modal -->
+                <div class="modal-overlay" id="schedule-modal">
+                    <div class="modal" style="width:450px">
+                        <div class="modal-header">
+                            <h2>Schedule Meeting</h2>
+                            <button class="modal-close" onclick="closeScheduleModal()" aria-label="Close">&times;</button>
+                        </div>
+                        <div class="modal-body">
+                            <div class="schedule-lead-info" id="schedule-lead-info"></div>
+                            <div class="form-group">
+                                <label for="schedule-date">Date</label>
+                                <input type="date" id="schedule-date" class="form-input">
+                            </div>
+                            <div class="form-group">
+                                <label for="schedule-time">Time</label>
+                                <input type="time" id="schedule-time" class="form-input">
+                            </div>
+                            <div class="form-group">
+                                <label for="schedule-duration">Duration (minutes)</label>
+                                <select id="schedule-duration" class="form-input">
+                                    <option value="15">15 min</option>
+                                    <option value="30" selected>30 min</option>
+                                    <option value="45">45 min</option>
+                                    <option value="60">60 min</option>
+                                </select>
+                            </div>
+                            <div class="form-group">
+                                <label for="schedule-summary">Summary</label>
+                                <input type="text" id="schedule-summary" class="form-input" placeholder="Meeting: Name - Company">
+                            </div>
+                            <div class="form-group">
+                                <label for="schedule-attendees">Attendees (comma-separated emails)</label>
+                                <input type="text" id="schedule-attendees" class="form-input" placeholder="email@example.com, email2@example.com">
+                            </div>
+                            <div class="schedule-status" id="schedule-status"></div>
+                        </div>
+                        <div class="modal-footer">
+                            <button class="btn" onclick="closeScheduleModal()">Cancel</button>
+                            <button class="btn btn-primary" id="btn-schedule-confirm" onclick="confirmSchedule()">Schedule</button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Brief Detail Modal -->
+                <div class="modal-overlay" id="brief-modal">
+                    <div class="modal" style="width:800px;max-height:85vh">
+                        <div class="modal-header">
+                            <h2 id="brief-modal-title">Meeting Brief</h2>
+                            <div style="display:flex;align-items:center;gap:10px">
+                                <span class="brief-version-badge" id="brief-version">v1</span>
+                                <button class="modal-close" id="brief-modal-close" aria-label="Close">&times;</button>
+                            </div>
+                        </div>
+                        <div class="modal-body" id="brief-modal-body" style="display:flex;gap:20px">
+                            <div class="brief-content" id="brief-content"></div>
+                            <div class="brief-sidebar" id="brief-sidebar"></div>
+                        </div>
+                        <div class="modal-footer">
+                            <button class="btn btn-outline" id="brief-regen-btn">Regenerate</button>
+                            <button class="btn btn-outline" id="brief-edit-btn">Edit Brief</button>
+                            <button class="btn btn-outline" id="brief-post-btn">Add Post-Meeting Notes</button>
+                            <button class="btn btn-outline" id="brief-export-btn">Export / Print</button>
+                            <button class="btn btn-primary" id="brief-save-btn" style="display:none">Save Changes</button>
+                            <button class="btn" id="brief-modal-close-btn">Close</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </main>
+
+        <!-- Chat Assistant Panel -->
+        <aside class="terminal-panel" id="terminal-panel">
+            <div class="terminal-panel-header">
+                <div class="terminal-panel-left">
+                    <div class="terminal-panel-title">
+                        <div class="terminal-icon">
+                            <svg width="18" height="18" viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg">
+                                <rect x="8" y="12" width="36" height="28" rx="4" stroke="currentColor" stroke-width="2"/>
+                                <path d="M16 22L21 26L16 30" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+                                <line x1="25" y1="30" x2="34" y2="30" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/>
+                                <path d="M44 26H50M50 26L55 21M50 26L55 31" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                                <circle cx="57" cy="18" r="2.5" fill="currentColor"/>
+                                <circle cx="57" cy="26" r="2.5" fill="currentColor"/>
+                                <circle cx="57" cy="34" r="2.5" fill="currentColor"/>
+                            </svg>
+                        </div>
+                        <div>
+                            <span class="terminal-title-text">Lead Terminal</span>
+                            <span class="terminal-context" id="terminal-context">Viewing: Dashboard</span>
+                        </div>
+                    </div>
+                </div>
+                <div class="terminal-panel-right">
+                    <select class="model-selector" id="model-selector" title="Select AI Model">
+                        <option value="qwen2.5:7b">Qwen 2.5 (Base)</option>
+                        <option value="lead-terminal">Lead Terminal</option>
+                        <option value="lead-terminal-sales">Sales Assistant</option>
+                        <option value="lead-terminal-brief">Brief Generator</option>
+                    </select>
+                    <button class="btn-close-terminal" id="close-terminal" title="Close chat">
+                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+                    </button>
+                </div>
+            </div>
+            <div class="terminal-panel-body" id="terminal-output">
+                <div class="chat-welcome">
+                    <div class="chat-welcome-icon">
+                        <svg width="32" height="32" viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg">
+                            <rect x="8" y="12" width="36" height="28" rx="4" stroke="currentColor" stroke-width="2"/>
+                            <path d="M16 22L21 26L16 30" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+                            <line x1="25" y1="30" x2="34" y2="30" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/>
+                            <path d="M44 26H50M50 26L55 21M50 26L55 31" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                            <circle cx="57" cy="18" r="2.5" fill="currentColor"/>
+                            <circle cx="57" cy="26" r="2.5" fill="currentColor"/>
+                            <circle cx="57" cy="34" r="2.5" fill="currentColor"/>
+                        </svg>
+                    </div>
+                    <h3>Lead Terminal Assistant</h3>
+                    <p>AI-powered assistant for your sales intelligence data. Ask me anything about your leads.</p>
+                    <div class="chat-suggestions">
+                        <button class="suggestion-chip" data-cmd="/leads">List all leads</button>
+                        <button class="suggestion-chip" data-cmd="/stats">Show statistics</button>
+                        <button class="suggestion-chip" data-cmd="/search interior design companies">Find interior companies</button>
+                        <button class="suggestion-chip" data-cmd="/compare International vs Kalidioscope">Compare companies</button>
+                    </div>
+                </div>
+            </div>
+            <div class="terminal-panel-input">
+                <div class="chat-mode-toggle" id="chat-mode-toggle">
+                    <button class="mode-btn active" data-mode="internal" title="Search internal lead data only">
+                        <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 7V4h16v3"/><path d="M9 20h6"/><path d="M12 4v16"/></svg>
+                        Internal
+                    </button>
+                    <button class="mode-btn" data-mode="web" title="Search the web + internal data">
+                        <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M2 12h20"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg>
+                        Web
+                    </button>
+                </div>
+                <input type="text" id="terminal-input" placeholder="Ask about your leads..." autocomplete="off" spellcheck="false">
+                <button class="send-btn" id="send-btn" aria-label="Send message" title="Send message">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/></svg>
+                </button>
+            </div>
+        </aside>
+    </div>
+    <div class="toast-container" id="toast-container"></div>
+    <script src="/static/terminal.js?v={{ static_version('terminal.js') }}"></script>
+</body>
+</html>

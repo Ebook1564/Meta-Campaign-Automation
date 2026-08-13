@@ -1,0 +1,21 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(.venv/Scripts/python.exe -m py_compile app.py src/website_scraper.py)",
+      "Bash(.venv/Scripts/python.exe -m py_compile src/intent_classifier.py src/ollama_client.py src/rag_engine.py)",
+      "Bash(curl -s -m 3 http://localhost:11434/api/tags)",
+      "Bash(.venv/Scripts/python.exe -c ' *)",
+      "Bash(.venv/Scripts/python.exe -m py_compile app.py)",
+      "Bash(node --check static/terminal.js)",
+      "Bash(.venv/Scripts/python.exe -m py_compile app.py src/database.py)",
+      "Bash(python3 -c ' *)",
+      "Bash(tasklist //FI \"IMAGENAME eq python.exe\" //FO CSV)",
+      "Bash(netstat -ano)",
+      "Bash(curl -s -o /dev/null -w \"notifications route: %{http_code}\\\\n\" http://localhost:5000/api/notifications)",
+      "Bash(curl -s -o /dev/null -w \"nonexistent route \\(control\\): %{http_code}\\\\n\" http://localhost:5000/api/this-route-does-not-exist)",
+      "Bash(curl -s http://localhost:5000/)",
+      "Bash(curl -s -I http://localhost:5000/static/terminal.js)",
+      "Bash(curl -s http://localhost:5000/static/terminal.js)"
+    ]
+  }
+}
